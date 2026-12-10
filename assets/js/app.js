@@ -586,12 +586,12 @@
       }
     }
 
-    async function startBackgroundAudio(fromStart = false) {
+    async function startBackgroundAudio(fromStart = false, startSec = 0) {
       appState.audio.isPlaying = true;
       if (fromStart) {
-        appState.fallbackClockSec = 0;
+        appState.fallbackClockSec = startSec;
         try {
-          htmlAudio.currentTime = 0;
+          htmlAudio.currentTime = startSec;
         } catch (e) {}
       }
 
@@ -599,6 +599,11 @@
         htmlAudio.muted = appState.audio.isMuted;
         await htmlAudio.play();
         appState.audio.fileReady = true;
+        if (fromStart && Math.abs(htmlAudio.currentTime - startSec) > 1) {
+          try {
+            htmlAudio.currentTime = startSec;
+          } catch (e) {}
+        }
         stopSynthLoop();
       } catch (err) {
         appState.audio.fileReady = false;
@@ -666,7 +671,7 @@
       if (isStartTrigger) {
         appState.started = true;
         appState.autoAdvance = true;
-        startBackgroundAudio(true);
+        startBackgroundAudio(true, Number(data.cuePointsSec[nextIdx]) || 0);
       } else if (nextIdx < 6) {
         const targetCue = Number(data.cuePointsSec[nextIdx]) || 0;
         appState.fallbackClockSec = targetCue;
@@ -709,7 +714,6 @@
         appState.autoAdvance = false;
       }
       render();
-      showToast(appState.isEditMode ? '進入編輯模式：可調整文字、照片、大小與切換秒數' : '已切換為瀏覽模式');
     }
 
     function getSlideProgressPct(slideIdx, currentSec) {
