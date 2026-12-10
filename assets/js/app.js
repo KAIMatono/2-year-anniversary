@@ -668,12 +668,20 @@
       appState.currentSlide = nextIdx;
       lastTick = Date.now();
 
-      if (isStartTrigger) {
+      const cueIdx = Math.min(nextIdx, 5);
+      const targetCue = Number(data.cuePointsSec[cueIdx]) || 0;
+      // 第一次離開封面（不論按「開啟回憶」或「下一頁」）都視為開始
+      const isFirstStart = isStartTrigger || (!appState.started && nextIdx >= 1);
+
+      if (isFirstStart) {
         appState.started = true;
         appState.autoAdvance = true;
-        startBackgroundAudio(true, Number(data.cuePointsSec[nextIdx]) || 0);
+        startBackgroundAudio(true, targetCue);
+      } else if (!appState.audio.isPlaying || htmlAudio.paused) {
+        // 之後任何換頁，只要音樂沒在播就從該頁的秒數開始播
+        appState.fallbackClockSec = targetCue;
+        startBackgroundAudio(true, targetCue);
       } else if (nextIdx < 6) {
-        const targetCue = Number(data.cuePointsSec[nextIdx]) || 0;
         appState.fallbackClockSec = targetCue;
         if (appState.audio.fileReady) {
           try {
@@ -1590,16 +1598,16 @@
                 </label>
               </div>
 
-              <div class="flex-1 overflow-y-auto custom-scroll pr-0.5 grid grid-cols-2 gap-2 sm:gap-2.5 max-h-[410px] sm:max-h-[470px]">
+              <div class="flex-1 min-h-0 overflow-y-auto custom-scroll pr-0.5 grid grid-cols-2 auto-rows-max content-start items-start gap-2 sm:gap-2.5 max-h-[410px] sm:max-h-[470px]">
                 ${data.photos.map((ph, phIdx) => {
                   const stPh = getImgStyle(ph.fit, ph.scale);
                   return `
                     <div
-                      class="group rounded-2xl bg-cream border border-amberSoft/80 overflow-hidden shadow-sm hover:shadow-md transition flex flex-col p-1.5 space-y-1.5"
+                      class="group rounded-2xl bg-cream border border-amberSoft/80 overflow-hidden shadow-sm hover:shadow-md transition flex flex-col min-w-0 p-1.5 space-y-1.5"
                     >
                       <div
                         onclick="openLightbox('${ph.id}')"
-                        class="aspect-square rounded-xl bg-ivory overflow-hidden relative flex items-center justify-center cursor-pointer"
+                        class="shrink-0 w-full aspect-square rounded-xl bg-ivory overflow-hidden relative flex items-center justify-center cursor-pointer"
                       >
                         <img
                           src="${escapeAttr(ph.url)}"
