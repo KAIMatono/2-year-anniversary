@@ -156,6 +156,7 @@
       currentSlide: 0,
       totalSlides: 7,
       autoAdvance: true,
+      started: false,
       isEditMode: false,
       quizInputs: {},
       quizSubmitted: {},
@@ -663,6 +664,7 @@
       lastTick = Date.now();
 
       if (isStartTrigger) {
+        appState.started = true;
         appState.autoAdvance = true;
         startBackgroundAudio(true);
       } else if (nextIdx < 6) {
@@ -744,12 +746,11 @@
       const dtSec = (now - lastTick) / 1000;
       lastTick = now;
 
-      if (appState.audio.isPlaying) {
-        if (appState.audio.fileReady && !htmlAudio.paused) {
-          appState.fallbackClockSec = htmlAudio.currentTime;
-        } else {
-          appState.fallbackClockSec += dtSec;
-        }
+      if (appState.audio.fileReady && !htmlAudio.paused) {
+        appState.fallbackClockSec = htmlAudio.currentTime;
+      } else if (appState.started && appState.autoAdvance && !appState.isEditMode) {
+        // 音樂暫停 / 播完 / 播放失敗時，改用一般計時，頁面仍會自己跳轉
+        appState.fallbackClockSec += dtSec;
       }
 
       const currentSec = getTimelineSeconds();
@@ -757,7 +758,7 @@
       if (
         appState.autoAdvance &&
         !appState.isEditMode &&
-        appState.audio.isPlaying &&
+        appState.started &&
         appState.currentSlide < 5
       ) {
         if (appState.currentSlide === 0 && currentSec >= 23) {
