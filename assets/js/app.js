@@ -1888,7 +1888,7 @@
                 onclick="acceptConfession()"
                 class="w-full py-3 sm:py-3.5 px-5 rounded-2xl bg-espresso text-cream font-black text-sm sm:text-base shadow-2xl hover:bg-[#3a261c] active:scale-[0.99] transition flex items-center justify-center gap-2 cursor-pointer"
               >
-                <span>接受告白 / 永遠在一起</span>
+                <span>好</span>
                 <span>🧡</span>
               </button>
             </div>
